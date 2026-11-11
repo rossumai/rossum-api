@@ -15,6 +15,9 @@ from rossum_api.domain_logic.annotations import (
 )
 from rossum_api.domain_logic.documents import build_create_document_params
 from rossum_api.domain_logic.emails import build_email_import_files
+from rossum_api.domain_logic.integration_credentials import (
+    build_integration_credential_payload,
+)
 from rossum_api.domain_logic.labels import build_label_apply_payload
 from rossum_api.domain_logic.payloads import omit_unset
 from rossum_api.domain_logic.resources import Resource
@@ -36,6 +39,7 @@ from rossum_api.domain_logic.urls import (
     build_resource_processing_duration_url,
     build_resource_search_url,
     build_resource_start_url,
+    build_resource_test_url,
     build_upload_url,
     parse_resource_id_from_url,
 )
@@ -51,6 +55,13 @@ from rossum_api.models.group import Group
 from rossum_api.models.hook import Hook, HookRunData
 from rossum_api.models.hook_template import HookTemplate
 from rossum_api.models.inbox import Inbox
+from rossum_api.models.integration_credential import (
+    IntegrationCredential,
+    IntegrationCredentialKind,
+    IntegrationCredentialSecret,
+    IntegrationCredentialSecretPatch,
+    IntegrationCredentialTestResult,
+)
 from rossum_api.models.label import Label
 from rossum_api.models.organization import Organization
 from rossum_api.models.organization_group import OrganizationGroup
@@ -79,6 +90,7 @@ from rossum_api.types import (
     HookTemplateType,
     HookType,
     InboxType,
+    IntegrationCredentialType,
     LabelType,
     OrganizationGroupType,
     OrganizationType,
@@ -107,6 +119,7 @@ if TYPE_CHECKING:
         DocumentRelationOrdering,
         EmailTemplateOrdering,
         HookOrdering,
+        IntegrationCredentialOrdering,
         LabelOrdering,
         OrganizationGroupOrdering,
         OrganizationOrdering,
@@ -147,6 +160,7 @@ class SyncRossumAPIClient(
         HookRunDataType,
         HookTemplateType,
         InboxType,
+        IntegrationCredentialType,
         EmailType,
         LabelType,
         OrganizationGroupType,
@@ -1931,6 +1945,241 @@ class SyncRossumAPIClient(
             json=build_label_apply_payload(annotations, add, remove),
         )
 
+    # ##### INTEGRATION CREDENTIALS #####
+    def list_integration_credentials(
+        self, ordering: Sequence[IntegrationCredentialOrdering] = (), **filters: Any
+    ) -> Iterator[IntegrationCredentialType]:
+        """Retrieve all :class:`~rossum_api.models.integration_credential.IntegrationCredential` objects satisfying the specified filters.
+
+        Parameters
+        ----------
+        ordering
+            List of object names. Their URLs are used for sorting the results.
+        filters
+            id: ID of an :class:`~rossum_api.models.integration_credential.IntegrationCredential`
+            (or multiple IDs, comma-separated).
+
+            name: Name of an :class:`~rossum_api.models.integration_credential.IntegrationCredential`.
+
+            type: Type of an :class:`~rossum_api.models.integration_credential.IntegrationCredential`,
+            see
+            :class:`~rossum_api.models.integration_credential.IntegrationCredentialKind`.
+
+            page_size: Number of results per page.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#list-integration-credentials
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        for credential in self.internal_client.fetch_resources(
+            Resource.IntegrationCredential, ordering, **filters
+        ):
+            yield self._deserializer(Resource.IntegrationCredential, credential)
+
+    def retrieve_integration_credential(
+        self, integration_credential_id: int
+    ) -> IntegrationCredentialType:
+        """Retrieve a single :class:`~rossum_api.models.integration_credential.IntegrationCredential` object.
+
+        Parameters
+        ----------
+        integration_credential_id
+            ID of an integration credential to be retrieved.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#retrieve-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        credential = self.internal_client.fetch_resource(
+            Resource.IntegrationCredential, integration_credential_id
+        )
+        return self._deserializer(Resource.IntegrationCredential, credential)
+
+    def create_new_integration_credential(
+        self,
+        *,
+        name: str,
+        type: IntegrationCredentialKind,
+        secret: IntegrationCredentialSecret,
+    ) -> IntegrationCredentialType:
+        """Create a new :class:`~rossum_api.models.integration_credential.IntegrationCredential` object.
+
+        Parameters
+        ----------
+        name
+            Name of the integration credential shown in the UI.
+        type
+            Type of the credential, see
+            :class:`~rossum_api.models.integration_credential.IntegrationCredentialKind`.
+        secret
+            Credential secret matching ``type``, e.g.
+            :class:`~rossum_api.models.integration_credential.CoupaSandOAuth2Secret` for ``coupa_sand_oauth2``.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#create-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        data = build_integration_credential_payload(name=name, type=type, secret=secret)
+        credential = self.internal_client.create(Resource.IntegrationCredential, data)
+        return self._deserializer(Resource.IntegrationCredential, credential)
+
+    def update_integration_credential(
+        self,
+        integration_credential_id: int,
+        *,
+        name: str,
+        type: IntegrationCredentialKind,
+        secret: IntegrationCredentialSecret,
+    ) -> IntegrationCredentialType:
+        """Update an :class:`~rossum_api.models.integration_credential.IntegrationCredential` object.
+
+        Parameters
+        ----------
+        integration_credential_id
+            ID of an integration credential to be updated.
+        name
+            Name of the integration credential shown in the UI.
+        type
+            Type of the credential, see
+            :class:`~rossum_api.models.integration_credential.IntegrationCredentialKind`.
+            Cannot be changed after creation.
+        secret
+            Whole credential secret matching ``type``. Masked values may be sent back as the
+            ``[redacted...]`` placeholder returned by the API to keep the stored value.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#update-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        data = build_integration_credential_payload(name=name, type=type, secret=secret)
+        credential = self.internal_client.replace(
+            Resource.IntegrationCredential, integration_credential_id, data
+        )
+        return self._deserializer(Resource.IntegrationCredential, credential)
+
+    def update_part_integration_credential(
+        self,
+        integration_credential_id: int,
+        *,
+        name: str | Unset = UNSET,
+        secret: IntegrationCredentialSecret | IntegrationCredentialSecretPatch | Unset = UNSET,
+    ) -> IntegrationCredentialType:
+        """Update part of an :class:`~rossum_api.models.integration_credential.IntegrationCredential` object.
+
+        Only the passed arguments are sent.
+
+        Parameters
+        ----------
+        integration_credential_id
+            ID of an integration credential to be updated.
+        name
+            Name of the integration credential shown in the UI.
+        secret
+            Partial secret merged into the stored one, e.g.
+            :class:`~rossum_api.models.integration_credential.CoupaSandOAuth2SecretPatch`
+            with only the keys to change, or a whole secret.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#partial-update-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        data = build_integration_credential_payload(name=name, secret=secret)
+        credential = self.internal_client.update(
+            Resource.IntegrationCredential, integration_credential_id, data
+        )
+        return self._deserializer(Resource.IntegrationCredential, credential)
+
+    def delete_integration_credential(self, integration_credential_id: int) -> None:
+        """Delete an :class:`~rossum_api.models.integration_credential.IntegrationCredential` object.
+
+        Parameters
+        ----------
+        integration_credential_id
+            ID of an integration credential to be deleted.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#delete-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        return self.internal_client.delete(
+            Resource.IntegrationCredential, integration_credential_id
+        )
+
+    def test_integration_credential(
+        self,
+        integration_credential_id: int,
+        *,
+        secret: IntegrationCredentialSecret | IntegrationCredentialSecretPatch | Unset = UNSET,
+    ) -> IntegrationCredentialTestResult:
+        """Test a saved integration credential against the external system.
+
+        The tested object is an
+        :class:`~rossum_api.models.integration_credential.IntegrationCredential`.
+
+        Parameters
+        ----------
+        integration_credential_id
+            ID of an integration credential to be tested.
+        secret
+            Optional partial secret merged into the stored one for this test only, with the same
+            semantics as a partial update: pass only the keys to change. The merged secret is not
+            saved, so an edit can be tested before submitting it. Not sent if not passed.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#test-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        data = self.internal_client.request_json(
+            "POST",
+            build_resource_test_url(Resource.IntegrationCredential, integration_credential_id),
+            json=build_integration_credential_payload(secret=secret),
+        )
+        return self._deserializer(Resource.IntegrationCredentialTestResult, data)
+
+    def test_unsaved_integration_credential(
+        self, *, type: IntegrationCredentialKind, secret: IntegrationCredentialSecret
+    ) -> IntegrationCredentialTestResult:
+        """Test an integration credential configuration without saving it.
+
+        The configuration is tested against the external system the same way as a saved
+        :class:`~rossum_api.models.integration_credential.IntegrationCredential` would be.
+
+        Parameters
+        ----------
+        type
+            Type of the credential, see
+            :class:`~rossum_api.models.integration_credential.IntegrationCredentialKind`.
+        secret
+            Credential secret matching ``type``, e.g.
+            :class:`~rossum_api.models.integration_credential.CoupaSandOAuth2Secret` for ``coupa_sand_oauth2``.
+
+        References
+        ----------
+        https://rossum.app/api/docs/openapi/api/integration-credential/#test-unsaved-integration-credential
+
+        https://rossum.app/api/docs/openapi/api/integration-credential/
+        """
+        data = self.internal_client.request_json(
+            "POST",
+            build_resource_test_url(Resource.IntegrationCredential),
+            json=build_integration_credential_payload(type=type, secret=secret),
+        )
+        return self._deserializer(Resource.IntegrationCredentialTestResult, data)
+
     # ##### CONNECTORS #####
 
     def list_connectors(
@@ -2514,6 +2763,7 @@ SyncRossumAPIClientWithDefaultDeserializer = SyncRossumAPIClient[
     HookRunData,
     HookTemplate,
     Inbox,
+    IntegrationCredential,
     Email,
     Label,
     OrganizationGroup,
