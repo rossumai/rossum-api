@@ -16,6 +16,7 @@ from rossum_api.domain_logic.annotations import (
 from rossum_api.domain_logic.documents import build_create_document_params
 from rossum_api.domain_logic.emails import build_email_import_files
 from rossum_api.domain_logic.labels import build_label_apply_payload
+from rossum_api.domain_logic.payloads import omit_unset
 from rossum_api.domain_logic.resources import Resource
 from rossum_api.domain_logic.search import build_search_params, validate_search_params
 from rossum_api.domain_logic.tasks import is_task_succeeded
@@ -64,6 +65,7 @@ from rossum_api.models.upload import Upload
 from rossum_api.models.user import User
 from rossum_api.models.workspace import Workspace
 from rossum_api.types import (
+    UNSET,
     AnnotationType,
     ConnectorType,
     DocumentRelationType,
@@ -128,7 +130,7 @@ if TYPE_CHECKING:
         DatapointAutomationTarget,
         FieldErrorRateLimit,
     )
-    from rossum_api.types import HttpMethod, Sideload
+    from rossum_api.types import HttpMethod, Sideload, Unset
 
 
 class SyncRossumAPIClient(
@@ -1789,13 +1791,24 @@ class SyncRossumAPIClient(
         label = self.internal_client.fetch_resource(Resource.Label, label_id)
         return self._deserializer(Resource.Label, label)
 
-    def create_new_label(self, data: dict[str, Any]) -> LabelType:
+    def create_new_label(
+        self,
+        *,
+        name: str,
+        organization: str | Unset = UNSET,
+        color: str | Unset | None = UNSET,
+    ) -> LabelType:
         """Create a new :class:`~rossum_api.models.label.Label` object.
 
         Parameters
         ----------
-        data
-            :class:`~rossum_api.models.label.Label` object configuration.
+        name
+            Text of the label.
+        organization
+            URL of the :class:`~rossum_api.models.organization.Organization` the label belongs to.
+            Not sent if not passed.
+        color
+            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if not passed.
 
         References
         ----------
@@ -1803,18 +1816,31 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
+        data = omit_unset(name=name, organization=organization, color=color)
         label = self.internal_client.create(Resource.Label, data)
         return self._deserializer(Resource.Label, label)
 
-    def update_label(self, label_id: int, data: dict[str, Any]) -> LabelType:
+    def update_label(
+        self,
+        label_id: int,
+        *,
+        name: str,
+        organization: str | Unset = UNSET,
+        color: str | Unset | None = UNSET,
+    ) -> LabelType:
         """Update a :class:`~rossum_api.models.label.Label` object.
 
         Parameters
         ----------
         label_id
             ID of a label to be updated.
-        data
-            :class:`~rossum_api.models.label.Label` object configuration.
+        name
+            Text of the label.
+        organization
+            URL of the :class:`~rossum_api.models.organization.Organization` the label belongs to.
+            Not sent if not passed.
+        color
+            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if not passed.
 
         References
         ----------
@@ -1822,18 +1848,33 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
+        data = omit_unset(name=name, organization=organization, color=color)
         label = self.internal_client.replace(Resource.Label, label_id, data)
         return self._deserializer(Resource.Label, label)
 
-    def update_part_label(self, label_id: int, data: dict[str, Any]) -> LabelType:
+    def update_part_label(
+        self,
+        label_id: int,
+        *,
+        name: str | Unset = UNSET,
+        organization: str | Unset = UNSET,
+        color: str | Unset | None = UNSET,
+    ) -> LabelType:
         """Update part of a :class:`~rossum_api.models.label.Label` object.
+
+        Only the passed arguments are sent, so e.g. ``color=None`` removes the color of the label,
+        while leaving ``color`` out keeps it unchanged.
 
         Parameters
         ----------
         label_id
             ID of a label to be updated.
-        data
-            :class:`~rossum_api.models.label.Label` object partial configuration.
+        name
+            Text of the label.
+        organization
+            URL of the :class:`~rossum_api.models.organization.Organization` the label belongs to.
+        color
+            Color of the label in RGB hex format (e.g. ``#FF5733``), or ``None`` to remove it.
 
         References
         ----------
@@ -1841,6 +1882,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
+        data = omit_unset(name=name, organization=organization, color=color)
         label = self.internal_client.update(Resource.Label, label_id, data)
         return self._deserializer(Resource.Label, label)
 

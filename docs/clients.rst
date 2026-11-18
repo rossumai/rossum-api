@@ -294,6 +294,32 @@ The clients handle pagination automatically:
    ):
        print(queue.name)
 
+Partial Updates
+~~~~~~~~~~~~~~~
+
+Partial update methods that take the object's fields as keyword arguments, such as
+``update_part_label``, only send the arguments you pass. Arguments you leave out default
+to ``UNSET`` and are not sent, so the API keeps their current values. Passing ``None``
+sends ``null``, which clears the field:
+
+.. code-block:: python
+
+   # Change only the name, keep the color
+   label = await client.update_part_label(123, name="urgent")
+
+   # Remove the color
+   label = await client.update_part_label(123, color=None)
+
+If you forward optional arguments from your own code, use ``UNSET`` as the default to
+keep the same behaviour:
+
+.. code-block:: python
+
+   from rossum_api.types import UNSET
+
+   async def rename_label(label_id, name, color=UNSET):
+       return await client.update_part_label(label_id, name=name, color=color)
+
 Export Operations
 ~~~~~~~~~~~~~~~~~
 

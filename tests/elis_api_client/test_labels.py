@@ -75,7 +75,7 @@ class TestLabels:
         http_client.create.return_value = dummy_label
 
         data = {"name": "expedite", "color": "#FF5733"}
-        label = await client.create_new_label(data)
+        label = await client.create_new_label(**data)
 
         assert label == expected_label
 
@@ -87,7 +87,7 @@ class TestLabels:
 
         lid = dummy_label["id"]
         data = {"name": "expedite", "color": "#FF5733"}
-        label = await client.update_label(lid, data)
+        label = await client.update_label(lid, **data)
 
         assert label == expected_label
 
@@ -99,11 +99,36 @@ class TestLabels:
 
         lid = dummy_label["id"]
         data = {"color": "#FF5733"}
-        label = await client.update_part_label(lid, data)
+        label = await client.update_part_label(lid, **data)
 
         assert label == expected_label
 
         http_client.update.assert_called_with(Resource.Label, lid, data)
+
+    async def test_update_part_label_sends_none(self, elis_client, dummy_label):
+        """An explicit None is sent so that the color can be removed."""
+        client, http_client = elis_client
+        http_client.update.return_value = dummy_label
+
+        lid = dummy_label["id"]
+        await client.update_part_label(lid, color=None)
+
+        http_client.update.assert_called_with(Resource.Label, lid, {"color": None})
+
+    async def test_update_part_label_omits_unpassed_fields(self, elis_client, dummy_label):
+        client, http_client = elis_client
+        http_client.update.return_value = dummy_label
+
+        lid = dummy_label["id"]
+        await client.update_part_label(lid)
+
+        http_client.update.assert_called_with(Resource.Label, lid, {})
+
+    async def test_update_part_label_rejects_unknown_field(self, elis_client, dummy_label):
+        client, _ = elis_client
+
+        with pytest.raises(TypeError):
+            await client.update_part_label(dummy_label["id"], colour="#FF5733")
 
     async def test_delete_label(self, elis_client, dummy_label):
         client, http_client = elis_client
@@ -184,7 +209,7 @@ class TestLabelsSync:
         http_client.create.return_value = dummy_label
 
         data = {"name": "expedite", "color": "#FF5733"}
-        label = client.create_new_label(data)
+        label = client.create_new_label(**data)
 
         assert label == expected_label
 
@@ -196,7 +221,7 @@ class TestLabelsSync:
 
         lid = dummy_label["id"]
         data = {"name": "expedite", "color": "#FF5733"}
-        label = client.update_label(lid, data)
+        label = client.update_label(lid, **data)
 
         assert label == expected_label
 
@@ -208,11 +233,36 @@ class TestLabelsSync:
 
         lid = dummy_label["id"]
         data = {"color": "#FF5733"}
-        label = client.update_part_label(lid, data)
+        label = client.update_part_label(lid, **data)
 
         assert label == expected_label
 
         http_client.update.assert_called_with(Resource.Label, lid, data)
+
+    def test_update_part_label_sends_none(self, elis_client_sync, dummy_label):
+        """An explicit None is sent so that the color can be removed."""
+        client, http_client = elis_client_sync
+        http_client.update.return_value = dummy_label
+
+        lid = dummy_label["id"]
+        client.update_part_label(lid, color=None)
+
+        http_client.update.assert_called_with(Resource.Label, lid, {"color": None})
+
+    def test_update_part_label_omits_unpassed_fields(self, elis_client_sync, dummy_label):
+        client, http_client = elis_client_sync
+        http_client.update.return_value = dummy_label
+
+        lid = dummy_label["id"]
+        client.update_part_label(lid)
+
+        http_client.update.assert_called_with(Resource.Label, lid, {})
+
+    def test_update_part_label_rejects_unknown_field(self, elis_client_sync, dummy_label):
+        client, _ = elis_client_sync
+
+        with pytest.raises(TypeError):
+            client.update_part_label(dummy_label["id"], colour="#FF5733")
 
     def test_delete_label(self, elis_client_sync, dummy_label):
         client, http_client = elis_client_sync
