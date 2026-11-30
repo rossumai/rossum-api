@@ -3,11 +3,29 @@
 from __future__ import annotations
 
 import typing
-from typing import Any, Literal
+from enum import Enum
+from typing import Any, Final, Literal
 
 from rossum_api.utils import ObjectWithStatus
 
 JsonDict = dict[str, Any]
+
+
+class Unset(Enum):
+    """Sentinel type for arguments that were not passed.
+
+    Used to tell an omitted argument apart from an explicit ``None``, e.g. so that a partial
+    update sends ``{"color": null}`` for ``color=None`` but leaves ``color`` out entirely when
+    it is not passed.
+    """
+
+    UNSET = "UNSET"
+
+    def __repr__(self) -> str:
+        return "UNSET"
+
+
+UNSET: Final = Unset.UNSET
 
 HttpMethod = Literal["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
 
@@ -32,6 +50,7 @@ HookRunDataType = typing.TypeVar("HookRunDataType")
 HookTemplateType = typing.TypeVar("HookTemplateType")
 InboxType = typing.TypeVar("InboxType")
 EmailType = typing.TypeVar("EmailType")
+LabelType = typing.TypeVar("LabelType")
 OrganizationType = typing.TypeVar("OrganizationType")
 OrganizationGroupType = typing.TypeVar("OrganizationGroupType")
 QueueType = typing.TypeVar("QueueType")
