@@ -21,7 +21,7 @@ Python SDK (`rossum_api/`) for the Rossum platform. Key layers:
 - `dtos.py`, `types.py`, `exceptions.py` — shared DTOs, type aliases, and `APIClientError`.
 
 ## Code Style
-- Python 3.10+. Use `from __future__ import annotations` in every file (enforced by ruff isort).
+- Python 3.11+. Use `from __future__ import annotations` in every file (enforced by ruff isort).
 - Formatter/linter: **ruff** (line-length 99, numpy-style docstrings, see `ruff.toml`).
 - Type annotations required on all functions (checked by `ty check`).
 - Imports: absolute only (`TID252`), stdlib → third-party → local, guarded `TYPE_CHECKING` imports.

@@ -1,17 +1,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class TaskType(str, Enum):  # noqa: D101
+class TaskType(StrEnum):  # noqa: D101
     DOCUMENTS_DOWNLOAD = "documents_download"
     UPLOAD_CREATED = "upload_created"
     EMAIL_IMPORTED = "email_imported"
 
 
-class TaskStatus(str, Enum):  # noqa: D101
+class TaskStatus(StrEnum):  # noqa: D101
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"

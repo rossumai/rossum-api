@@ -8,7 +8,7 @@ version = "3.18.0"
 license = {text = "MIT"}
 readme = "README.rst"
 description = "Python API client for the Rossum platform."
-requires-python = ">= 3.10"
+requires-python = ">= 3.11"
 dependencies = [
     "aiofiles",
     # The code uses the "case conversion" feature added in this version.
@@ -24,11 +24,11 @@ classifiers = [
     "License :: OSI Approved :: MIT License",  # for compatibility with tooling such as pip-licenses
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
@@ -45,7 +45,7 @@ tests = [
   "pre-commit",
 ]
 docs = [
-  "sphinx>=8.2,<9.0",
+  "sphinx>=9.2,<10.0",
   "furo",
   "sphinx-autodoc-typehints",
 ]
@@ -62,12 +62,13 @@ packages = ["find"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = [
   "."
 ]
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.11"
 
 [tool.ty.src]
 include = ["rossum_api/"]

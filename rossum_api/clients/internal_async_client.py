@@ -391,7 +391,7 @@ class InternalAsyncClient:
                 semantics is different for each resource
         """
         url = build_upload_url(resource, id_)
-        files = build_upload_files(await fp.read(), filename, values, metadata)  # ty: ignore[unresolved-attribute]
+        files = build_upload_files(await fp.read(), filename, values, metadata)  # ty: ignore[missing-attribute]
         return await self.request_json("POST", url, files=files)
 
     async def export(  # noqa: D102
@@ -436,7 +436,7 @@ class InternalAsyncClient:
         """
         if refresh or self.token is None:
             await self._authenticate()
-        return self.token  # type: ignore[return-value] # self.token is set in _authenticate method
+        return self.token  # ty: ignore[invalid-explicit-return] # self.token is set in _authenticate method
 
     async def _authenticate(self) -> None:
         async for attempt in self._retrying():

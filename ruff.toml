@@ -39,7 +39,7 @@ lint.ignore = [
 ]
 
 line-length = 99
-target-version = "py310"
+target-version = "py311"
 extend-exclude = [
     ".git",
     "__pycache__",
