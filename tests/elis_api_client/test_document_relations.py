@@ -115,7 +115,7 @@ class TestDocumentRelations:
         http_client.create.return_value = dummy_document_relation
 
         document_relation = await client.create_new_document_relation(
-            _CREATE_DOCUMENT_RELATION_DATA
+            **_CREATE_DOCUMENT_RELATION_DATA
         )
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
@@ -134,7 +134,7 @@ class TestDocumentRelations:
 
         oid = dummy_document_relation["id"]
         document_relation = await client.update_document_relation(
-            oid, _REPLACE_DOCUMENT_RELATION_DATA
+            oid, **_REPLACE_DOCUMENT_RELATION_DATA
         )
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
@@ -153,13 +153,28 @@ class TestDocumentRelations:
 
         oid = dummy_document_relation["id"]
         document_relation = await client.update_part_document_relation(
-            oid, _UPDATE_PART_DOCUMENT_RELATION_DATA
+            oid, **_UPDATE_PART_DOCUMENT_RELATION_DATA
         )
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
 
         http_client.update.assert_called_with(
             Resource.DocumentRelation, oid, _UPDATE_PART_DOCUMENT_RELATION_DATA
+        )
+
+    async def test_update_part_document_relation_sends_only_passed_fields(
+        self,
+        elis_client: tuple[AsyncRossumAPIClientWithDefaultDeserializer, MagicMock],
+        dummy_document_relation: dict[str, Any],
+    ) -> None:
+        client, http_client = elis_client
+        http_client.update.return_value = dummy_document_relation
+
+        oid = dummy_document_relation["id"]
+        await client.update_part_document_relation(oid, key=None, documents=[])
+
+        http_client.update.assert_called_with(
+            Resource.DocumentRelation, oid, {"key": None, "documents": []}
         )
 
     async def test_delete_document_relation(
@@ -242,7 +257,7 @@ class TestDocumentRelationsSync:
         client, http_client = elis_client_sync
         http_client.create.return_value = dummy_document_relation
 
-        document_relation = client.create_new_document_relation(_CREATE_DOCUMENT_RELATION_DATA)
+        document_relation = client.create_new_document_relation(**_CREATE_DOCUMENT_RELATION_DATA)
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
 
@@ -259,7 +274,7 @@ class TestDocumentRelationsSync:
         http_client.replace.return_value = dummy_document_relation
 
         oid = dummy_document_relation["id"]
-        document_relation = client.update_document_relation(oid, _REPLACE_DOCUMENT_RELATION_DATA)
+        document_relation = client.update_document_relation(oid, **_REPLACE_DOCUMENT_RELATION_DATA)
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
 
@@ -277,13 +292,28 @@ class TestDocumentRelationsSync:
 
         oid = dummy_document_relation["id"]
         document_relation = client.update_part_document_relation(
-            oid, _UPDATE_PART_DOCUMENT_RELATION_DATA
+            oid, **_UPDATE_PART_DOCUMENT_RELATION_DATA
         )
 
         assert document_relation == DocumentRelation(**dummy_document_relation)
 
         http_client.update.assert_called_with(
             Resource.DocumentRelation, oid, _UPDATE_PART_DOCUMENT_RELATION_DATA
+        )
+
+    def test_update_part_document_relation_sends_only_passed_fields(
+        self,
+        elis_client_sync: tuple[SyncRossumAPIClientWithDefaultDeserializer, MagicMock],
+        dummy_document_relation: dict[str, Any],
+    ) -> None:
+        client, http_client = elis_client_sync
+        http_client.update.return_value = dummy_document_relation
+
+        oid = dummy_document_relation["id"]
+        client.update_part_document_relation(oid, key=None, documents=[])
+
+        http_client.update.assert_called_with(
+            Resource.DocumentRelation, oid, {"key": None, "documents": []}
         )
 
     def test_delete_document_relation(

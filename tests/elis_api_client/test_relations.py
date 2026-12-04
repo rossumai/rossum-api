@@ -75,6 +75,46 @@ class TestRelations:
             annotation=456,
         )
 
+    async def test_create_new_relation(
+        self,
+        elis_client: tuple[AsyncRossumAPIClientWithDefaultDeserializer, MagicMock],
+        dummy_relation: dict[str, Any],
+    ) -> None:
+        client, http_client = elis_client
+        http_client.create.return_value = dummy_relation
+
+        relation = await client.create_new_relation(
+            type=RelationType.EDIT,
+            annotations=dummy_relation["annotations"],
+            parent=dummy_relation["parent"],
+        )
+
+        assert relation == Relation(**dummy_relation)
+
+        http_client.create.assert_called_with(
+            Resource.Relation,
+            {
+                "type": "edit",
+                "annotations": dummy_relation["annotations"],
+                "parent": dummy_relation["parent"],
+            },
+        )
+
+    async def test_create_new_relation_omits_none(
+        self,
+        elis_client: tuple[AsyncRossumAPIClientWithDefaultDeserializer, MagicMock],
+        dummy_relation: dict[str, Any],
+    ) -> None:
+        client, http_client = elis_client
+        http_client.create.return_value = dummy_relation
+
+        await client.create_new_relation(type="duplicate", annotations=[], key=None, parent=None)
+
+        http_client.create.assert_called_with(
+            Resource.Relation,
+            {"type": "duplicate", "annotations": []},
+        )
+
 
 class TestRelationsSync:
     def test_list_relations(
@@ -114,4 +154,29 @@ class TestRelationsSync:
             parent=123,
             key=None,
             annotation=456,
+        )
+
+    def test_create_new_relation(
+        self,
+        elis_client_sync: tuple[SyncRossumAPIClientWithDefaultDeserializer, MagicMock],
+        dummy_relation: dict[str, Any],
+    ) -> None:
+        client, http_client = elis_client_sync
+        http_client.create.return_value = dummy_relation
+
+        relation = client.create_new_relation(
+            type=RelationType.EDIT,
+            annotations=dummy_relation["annotations"],
+            parent=dummy_relation["parent"],
+        )
+
+        assert relation == Relation(**dummy_relation)
+
+        http_client.create.assert_called_with(
+            Resource.Relation,
+            {
+                "type": "edit",
+                "annotations": dummy_relation["annotations"],
+                "parent": dummy_relation["parent"],
+            },
         )

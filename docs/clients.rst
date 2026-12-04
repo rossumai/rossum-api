@@ -212,10 +212,10 @@ Working with Workspaces and Queues
 .. code-block:: python
 
    # Create workspace
-   workspace = await client.create_new_workspace(data={
-       "name": "My Workspace",
-       "organization": organization_url,
-   })
+   workspace = await client.create_new_workspace(
+       name="My Workspace",
+       organization=organization_url,
+   )
 
    # Retrieve workspace
    workspace = await client.retrieve_workspace(123)
@@ -246,10 +246,10 @@ Working with Workspaces and Queues
 .. code-block:: python
 
    # Create workspace
-   workspace = client.create_new_workspace(data={
-       "name": "My Workspace",
-       "organization": organization_url,
-   })
+   workspace = client.create_new_workspace(
+       name="My Workspace",
+       organization=organization_url,
+   )
 
    # Retrieve workspace
    workspace = client.retrieve_workspace(123)
@@ -297,10 +297,14 @@ The clients handle pagination automatically:
 Partial Updates
 ~~~~~~~~~~~~~~~
 
-Partial update methods that take the object's fields as keyword arguments, such as
-``update_part_label``, only send the arguments you pass. Arguments you leave out default
-to ``UNSET`` and are not sent, so the API keeps their current values. Passing ``None``
-sends ``null``, which clears the field:
+Methods that take the object's fields as keyword arguments, such as ``create_new_label``
+or ``update_part_label``, don't send optional arguments that are ``None``. In a partial
+update, the API then keeps their current values.
+
+The exception is a field that can be cleared with a partial update, such as ``color`` in
+``update_part_label`` or ``key`` in ``update_part_document_relation``. There, ``None``
+sends ``null`` and clears the field, and leaving the argument out keeps the current value,
+because the argument defaults to ``UNSET``:
 
 .. code-block:: python
 
@@ -310,8 +314,8 @@ sends ``null``, which clears the field:
    # Remove the color
    label = await client.update_part_label(123, color=None)
 
-If you forward optional arguments from your own code, use ``UNSET`` as the default to
-keep the same behaviour:
+If you forward such an argument from your own code, use ``UNSET`` as the default to keep
+the same behaviour:
 
 .. code-block:: python
 
@@ -369,11 +373,11 @@ Relations represent parent-child relationships between annotations (e.g., duplic
        print(relation.id, relation.annotations)
 
    # Create a new relation
-   relation = await client.create_new_relation(data={
-       "type": "attachment",
-       "parent": "https://elis.rossum.ai/api/v1/annotations/123",
-       "annotations": ["https://elis.rossum.ai/api/v1/annotations/456"]
-   })
+   relation = await client.create_new_relation(
+       type=RelationType.ATTACHMENT,
+       parent="https://elis.rossum.ai/api/v1/annotations/123",
+       annotations=["https://elis.rossum.ai/api/v1/annotations/456"],
+   )
 
 **Sync version:**
 
@@ -394,11 +398,11 @@ Relations represent parent-child relationships between annotations (e.g., duplic
        print(relation.id, relation.annotations)
 
    # Create a new relation
-   relation = client.create_new_relation(data={
-       "type": "attachment",
-       "parent": "https://elis.rossum.ai/api/v1/annotations/123",
-       "annotations": ["https://elis.rossum.ai/api/v1/annotations/456"]
-   })
+   relation = client.create_new_relation(
+       type=RelationType.ATTACHMENT,
+       parent="https://elis.rossum.ai/api/v1/annotations/123",
+       annotations=["https://elis.rossum.ai/api/v1/annotations/456"],
+   )
 
 Working with Additional Resources
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -425,9 +429,10 @@ The clients also provide methods for managing other API resources:
 
    # Users and Roles
    user = await client.create_new_user(data={
-       "email": "user@example.com",
+       "username": "user@example.com",
+       "organization": organization_url,
        "first_name": "John",
-       "last_name": "Doe"
+       "last_name": "Doe",
    })
 
    async for role in client.list_user_roles():
@@ -441,7 +446,7 @@ The clients also provide methods for managing other API resources:
 
    connector = await client.create_new_connector(data={
        "name": "My Connector",
-       "connector_type": "webhook"
+       "service_url": "https://example.com/connector",
    })
 
 Authentication and Token Management

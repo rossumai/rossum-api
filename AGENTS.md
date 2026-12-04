@@ -9,7 +9,7 @@
 
 ## API Reference
 - Docs: https://rossum.app/api/docs/
-- OpenAPI spec: https://rossum.app/api/docs/openapi/openapi-specs/openapi.external.json
+- OpenAPI spec: https://rossum.app/api/docs/openapi/openapi-specs/openapi.json
 - Use these when porting new endpoints. OpenAPI tags map to `Resource` enum values in `domain_logic/resources.py` (e.g. tag `Annotation` → `Resource.Annotation` → URL segment `"annotations"`). Operation IDs (e.g. `annotations_list`, `queues_create`) correspond to SDK methods like `list_annotations`, `create_new_queue`.
 - Individual resource/operation pages: `https://rossum.app/api/docs/openapi/api/{resource}/` (e.g. `openapi/api/queue/`, `openapi/api/annotation/`) and `https://rossum.app/api/docs/openapi/api/{resource}/#{operation}` (e.g. `openapi/api/queue/#list-queues`, `openapi/api/annotation/#create-annotation`).
 

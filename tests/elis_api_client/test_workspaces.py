@@ -55,7 +55,7 @@ class TestWorkspaces:
             "organization": "https://elis.rossum.ai/api/v1/organizations/406",
         }
 
-        workspace = await client.create_new_workspace(data)
+        workspace = await client.create_new_workspace(**data)
 
         assert workspace == Workspace(**dummy_workspace)
 
@@ -102,7 +102,7 @@ class TestWorkspacesSync:
             "name": "Test Workspace",
             "organization": "https://elis.rossum.ai/api/v1/organizations/406",
         }
-        workspace = client.create_new_workspace(data)
+        workspace = client.create_new_workspace(**data)
 
         assert workspace == Workspace(**dummy_workspace)
 

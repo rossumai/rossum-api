@@ -16,7 +16,7 @@ from rossum_api.domain_logic.annotations import (
 from rossum_api.domain_logic.documents import build_create_document_params
 from rossum_api.domain_logic.emails import build_email_import_files
 from rossum_api.domain_logic.labels import build_label_apply_payload
-from rossum_api.domain_logic.payloads import omit_unset
+from rossum_api.domain_logic.payloads import omit_none, omit_unset
 from rossum_api.domain_logic.resources import Resource
 from rossum_api.domain_logic.search import build_search_params, validate_search_params
 from rossum_api.domain_logic.tasks import is_task_succeeded
@@ -1327,13 +1327,28 @@ class SyncRossumAPIClient(
 
         return self._deserializer(Resource.DocumentRelation, document_relation)
 
-    def create_new_document_relation(self, data: dict[str, Any]) -> DocumentRelationType:
+    def create_new_document_relation(
+        self,
+        *,
+        type: str,
+        annotation: str,
+        key: str | None = None,
+        documents: list[str] | None = None,
+    ) -> DocumentRelationType:
         """Create a new :class:`~rossum_api.models.document_relation.DocumentRelation` object.
 
         Parameters
         ----------
-        data
-            :class:`~rossum_api.models.document_relation.DocumentRelation` object configuration.
+        type
+            Type of the relationship, see
+            :class:`~rossum_api.models.document_relation.DocumentRelationType`.
+        annotation
+            URL of the related :class:`~rossum_api.models.annotation.Annotation`.
+        key
+            Key used to distinguish several relationships of the same type. The combination of
+            ``type``, ``key`` and ``annotation`` must be unique.
+        documents
+            URLs of the related :class:`~rossum_api.models.document.Document` objects.
 
         References
         ----------
@@ -1341,12 +1356,19 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/document-relation/
         """
+        data = omit_none(type=type, annotation=annotation, key=key, documents=documents)
         document_relation = self.internal_client.create(Resource.DocumentRelation, data)
 
         return self._deserializer(Resource.DocumentRelation, document_relation)
 
     def update_document_relation(
-        self, document_relation_id: int, data: dict[str, Any]
+        self,
+        document_relation_id: int,
+        *,
+        type: str,
+        annotation: str,
+        key: str | None = None,
+        documents: list[str] | None = None,
     ) -> DocumentRelationType:
         """Update a :class:`~rossum_api.models.document_relation.DocumentRelation` object.
 
@@ -1354,8 +1376,16 @@ class SyncRossumAPIClient(
         ----------
         document_relation_id
             ID of a document relation to be updated.
-        data
-            :class:`~rossum_api.models.document_relation.DocumentRelation` object configuration.
+        type
+            Type of the relationship, see
+            :class:`~rossum_api.models.document_relation.DocumentRelationType`.
+        annotation
+            URL of the related :class:`~rossum_api.models.annotation.Annotation`.
+        key
+            Key used to distinguish several relationships of the same type. The combination of
+            ``type``, ``key`` and ``annotation`` must be unique.
+        documents
+            URLs of the related :class:`~rossum_api.models.document.Document` objects.
 
         References
         ----------
@@ -1363,6 +1393,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/document-relation/
         """
+        data = omit_none(type=type, annotation=annotation, key=key, documents=documents)
         document_relation = self.internal_client.replace(
             Resource.DocumentRelation, document_relation_id, data
         )
@@ -1370,16 +1401,33 @@ class SyncRossumAPIClient(
         return self._deserializer(Resource.DocumentRelation, document_relation)
 
     def update_part_document_relation(
-        self, document_relation_id: int, data: dict[str, Any]
+        self,
+        document_relation_id: int,
+        *,
+        type: str | None = None,
+        annotation: str | None = None,
+        key: str | Unset | None = UNSET,
+        documents: list[str] | None = None,
     ) -> DocumentRelationType:
         """Update part of a :class:`~rossum_api.models.document_relation.DocumentRelation` object.
+
+        Arguments left as ``None`` are not sent, except ``key``: ``key=None`` clears the key,
+        while leaving ``key`` out keeps it unchanged.
 
         Parameters
         ----------
         document_relation_id
             ID of a document relation to be updated.
-        data
-            :class:`~rossum_api.models.document_relation.DocumentRelation` object partial configuration.
+        type
+            Type of the relationship, see
+            :class:`~rossum_api.models.document_relation.DocumentRelationType`.
+        annotation
+            URL of the related :class:`~rossum_api.models.annotation.Annotation`.
+        key
+            Key used to distinguish several relationships of the same type. The combination of
+            ``type``, ``key`` and ``annotation`` must be unique.
+        documents
+            URLs of the related :class:`~rossum_api.models.document.Document` objects.
 
         References
         ----------
@@ -1387,6 +1435,10 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/document-relation/
         """
+        data = {
+            **omit_none(type=type, annotation=annotation, documents=documents),
+            **omit_unset(key=key),
+        }
         document_relation = self.internal_client.update(
             Resource.DocumentRelation, document_relation_id, data
         )
@@ -1440,13 +1492,27 @@ class SyncRossumAPIClient(
         for r in self.internal_client.fetch_resources(Resource.Relation, ordering, **filters):
             yield self._deserializer(Resource.Relation, r)
 
-    def create_new_relation(self, data: dict[str, Any]) -> RelationType:
+    def create_new_relation(
+        self,
+        *,
+        type: str,
+        annotations: list[str],
+        key: str | None = None,
+        parent: str | None = None,
+    ) -> RelationType:
         """Create a new :class:`~rossum_api.models.relation.Relation` object.
 
         Parameters
         ----------
-        data
-            :class:`~rossum_api.models.relation.Relation` object configuration.
+        type
+            Type of the relationship, see :class:`~rossum_api.models.relation.RelationType`.
+        annotations
+            URLs of the related :class:`~rossum_api.models.annotation.Annotation` objects.
+        key
+            Key used to distinguish several instances of the same type.
+        parent
+            URL of the parent :class:`~rossum_api.models.annotation.Annotation` in case of
+            a 1-M relationship.
 
         References
         ----------
@@ -1454,6 +1520,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/relation/
         """
+        data = omit_none(type=type, annotations=annotations, key=key, parent=parent)
         relation = self.internal_client.create(Resource.Relation, data)
 
         return self._deserializer(Resource.Relation, relation)
@@ -1503,13 +1570,24 @@ class SyncRossumAPIClient(
 
         return self._deserializer(Resource.Workspace, workspace)
 
-    def create_new_workspace(self, data: dict[str, Any]) -> WorkspaceType:
+    def create_new_workspace(
+        self,
+        *,
+        name: str,
+        organization: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> WorkspaceType:
         """Create a new :class:`~rossum_api.models.workspace.Workspace` object.
 
         Parameters
         ----------
-        data
-            :class:`~rossum_api.models.workspace.Workspace` object configuration.
+        name
+            Name of the workspace.
+        organization
+            URL of the :class:`~rossum_api.models.organization.Organization` the workspace
+            belongs to.
+        metadata
+            Client data.
 
         References
         ----------
@@ -1517,6 +1595,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/workspace/
         """
+        data = omit_none(name=name, organization=organization, metadata=metadata)
         workspace = self.internal_client.create(Resource.Workspace, data)
 
         return self._deserializer(Resource.Workspace, workspace)
@@ -1795,8 +1874,8 @@ class SyncRossumAPIClient(
         self,
         *,
         name: str,
-        organization: str | Unset = UNSET,
-        color: str | Unset | None = UNSET,
+        organization: str | None = None,
+        color: str | None = None,
     ) -> LabelType:
         """Create a new :class:`~rossum_api.models.label.Label` object.
 
@@ -1806,9 +1885,9 @@ class SyncRossumAPIClient(
             Text of the label.
         organization
             URL of the :class:`~rossum_api.models.organization.Organization` the label belongs to.
-            Not sent if not passed.
+            Not sent if ``None``.
         color
-            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if not passed.
+            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if ``None``.
 
         References
         ----------
@@ -1816,7 +1895,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
-        data = omit_unset(name=name, organization=organization, color=color)
+        data = omit_none(name=name, organization=organization, color=color)
         label = self.internal_client.create(Resource.Label, data)
         return self._deserializer(Resource.Label, label)
 
@@ -1825,8 +1904,8 @@ class SyncRossumAPIClient(
         label_id: int,
         *,
         name: str,
-        organization: str | Unset = UNSET,
-        color: str | Unset | None = UNSET,
+        organization: str | None = None,
+        color: str | None = None,
     ) -> LabelType:
         """Update a :class:`~rossum_api.models.label.Label` object.
 
@@ -1838,9 +1917,9 @@ class SyncRossumAPIClient(
             Text of the label.
         organization
             URL of the :class:`~rossum_api.models.organization.Organization` the label belongs to.
-            Not sent if not passed.
+            Not sent if ``None``.
         color
-            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if not passed.
+            Color of the label in RGB hex format (e.g. ``#FF5733``). Not sent if ``None``.
 
         References
         ----------
@@ -1848,7 +1927,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
-        data = omit_unset(name=name, organization=organization, color=color)
+        data = omit_none(name=name, organization=organization, color=color)
         label = self.internal_client.replace(Resource.Label, label_id, data)
         return self._deserializer(Resource.Label, label)
 
@@ -1856,14 +1935,14 @@ class SyncRossumAPIClient(
         self,
         label_id: int,
         *,
-        name: str | Unset = UNSET,
-        organization: str | Unset = UNSET,
+        name: str | None = None,
+        organization: str | None = None,
         color: str | Unset | None = UNSET,
     ) -> LabelType:
         """Update part of a :class:`~rossum_api.models.label.Label` object.
 
-        Only the passed arguments are sent, so e.g. ``color=None`` removes the color of the label,
-        while leaving ``color`` out keeps it unchanged.
+        Arguments left as ``None`` are not sent, except ``color``: ``color=None`` removes the
+        color of the label, while leaving ``color`` out keeps it unchanged.
 
         Parameters
         ----------
@@ -1882,7 +1961,7 @@ class SyncRossumAPIClient(
 
         https://rossum.app/api/docs/openapi/api/label/
         """
-        data = omit_unset(name=name, organization=organization, color=color)
+        data = {**omit_none(name=name, organization=organization), **omit_unset(color=color)}
         label = self.internal_client.update(Resource.Label, label_id, data)
         return self._deserializer(Resource.Label, label)
 
