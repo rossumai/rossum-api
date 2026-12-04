@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Generic, Literal, TypeAlias, TypeVar
 
 import dacite
@@ -90,7 +90,7 @@ NumberFormat: TypeAlias = Literal[
 DateFormat: TypeAlias = str
 
 
-class ValueSource(str, Enum):  # noqa: D101
+class ValueSource(StrEnum):  # noqa: D101
     CAPTURED = "captured"
     DATA = "data"
     MANUAL = "manual"

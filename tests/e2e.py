@@ -50,7 +50,7 @@ class TestE2E:
             base_url=os.environ["ROSSUM_BASE_URL"],
         )
         try:
-            workspace = await client.create_new_workspace(data=WORKSPACE)
+            workspace = await client.create_new_workspace(**WORKSPACE)
             schema = await client.create_new_schema({"name": "E2E Test Schema", "content": []})
 
             queue_data = {
@@ -94,7 +94,7 @@ class TestE2E:
             base_url=os.environ["ROSSUM_BASE_URL"],
         )
         try:
-            workspace = await client.create_new_workspace(data=WORKSPACE)
+            workspace = await client.create_new_workspace(**WORKSPACE)
             schema = await client.create_new_schema({"name": "E2E Test Schema", "content": []})
 
             queue_data = {

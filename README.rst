@@ -115,7 +115,7 @@ Async version
            base_url="https://elis.rossum.ai/api/v1",
            credentials=UserCredentials(os.environ["ELIS_USERNAME"], os.environ["ELIS_PASSWORD"]),
        )
-       ws = await client.create_new_workspace(data=WORKSPACE)
+       ws = await client.create_new_workspace(**WORKSPACE)
        workspace_id = ws.id
        ws = await client.retrieve_workspace(workspace_id)
        print("GET result:", ws)
@@ -149,7 +149,7 @@ Sync version
            base_url="https://elis.rossum.ai/api/v1",
            credentials=UserCredentials(os.environ["ELIS_USERNAME"], os.environ["ELIS_PASSWORD"]),
        )
-       ws = client.create_new_workspace(data=WORKSPACE)
+       ws = client.create_new_workspace(**WORKSPACE)
        workspace_id = ws.id
        ws = client.retrieve_workspace(workspace_id)
        print("GET result:", ws)

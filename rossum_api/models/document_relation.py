@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 
-class DocumentRelationType(str, Enum):  # noqa: D101
+class DocumentRelationType(StrEnum):  # noqa: D101
     EXPORT = "export"
     EINVOICE = "einvoice"
 

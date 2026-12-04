@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Literal
 
 EmailLabel = Literal[
@@ -14,7 +14,7 @@ EmailLabel = Literal[
 ]
 
 
-class EmailType(str, Enum):  # noqa: D101
+class EmailType(StrEnum):  # noqa: D101
     INCOMING = "incoming"
     OUTGOING = "outgoing"
 

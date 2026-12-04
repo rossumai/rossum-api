@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from rossum_api.types import JsonDict
@@ -9,7 +9,7 @@ from rossum_api.types import JsonDict
 HookType = Literal["webhook", "function", "job"]
 
 
-class HookEventAndAction(str, Enum):
+class HookEventAndAction(StrEnum):
     """Supported list of hook events and actions. Format: "event.action".
 
     See https://rossum.app/api/docs/openapi/api/hook/
