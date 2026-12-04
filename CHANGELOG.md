@@ -1,6 +1,22 @@
 # CHANGELOG
 
 
+## v4.0.0 (2026-12-04)
+
+### Chores
+
+- **ci**: Allow triggering Test & Deploy workflow manually
+  ([`cbe9393`](https://github.com/rossumai/rossum-api/commit/cbe9393ee3deef09900df797ebbff112101223df))
+
+### Features
+
+- Add Python 3.15 and drop support for 3.10
+  ([`3341ed8`](https://github.com/rossumai/rossum-api/commit/3341ed8c117a91ca4268cfd9eee05b10dcb1f6ba))
+
+- Prefer explicit kwargs over data object for simple resources
+  ([`f0f9792`](https://github.com/rossumai/rossum-api/commit/f0f97928506026a8c7f240047b13694ba4f9f94d))
+
+
 ## v3.18.0 (2026-12-04)
 
 ### Features
