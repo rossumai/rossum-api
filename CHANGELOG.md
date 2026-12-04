@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v3.18.0 (2026-12-04)
+
+### Features
+
+- Add support for label operations
+  ([`6e9a8ab`](https://github.com/rossumai/rossum-api/commit/6e9a8ab83b446c8229b78b174688bcbfccdc6b1a))
+
+
 ## v3.17.0 (2026-10-13)
 
 ### Features
